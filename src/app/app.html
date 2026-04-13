@@ -1,45 +1,53 @@
-<div class="p-2 max-w-6xl mx-auto">
-  <h1 class="text-3xl font-bold mb-6 bg-gradient-to-r from-gray-900 via-black to-gray-800 p-2 rounded-md">My Accounts</h1>
+<div
+  [ngClass]="{
+    'bg-white text-black': theme === 'light',
+    'bg-gray-900 text-white': theme === 'dark',
+    'bg-purple-900 text-green-400': theme === 'neon'
+  }"
+  class="min-h-screen p-8"
+>
+
+  <h1 class="text-3xl text-white font-bold mb-6 bg-linear-to-r from-gray-900 via-black to-gray-800 p-2 rounded-md">Accounts for {{userService.userName}}</h1>
+  <h2 class='font-semibold my-4'>Networth: {{ networthService.calculateNetWorth(accounts()) | customCurrency: "USD" }}</h2>
   @defer {
     <div class="grid md:grid-cols-3 gap-6">
-      @for (account of accounts; track account.accountNumber) {
-        <!-- gold card like marstercard credit card design with shadow and hover effect -->
+      @for (account of accounts(); track account.accountNumber) {
         <p-card
-          (click)="selectAccount(account)"
-          [class]="'bg-gradient-to-br from-slate-600 via-slate-800 to-slate-950 text-white cursor-pointer shadow-lg hover:shadow-2xl transition-shadow duration-300 rounded-lg p-4'"
+        (click)="selectAccount(account)"
+        [class]="'bg-linear-to-br from-slate-600 via-slate-800 to-slate-950 text-white cursor-pointer shadow-lg hover:shadow-2xl transition-shadow duration-300 rounded-lg p-4'"
         >
-          <ng-template pTemplate="title">
-            {{ account.title }}
-          </ng-template>
-
-          <ng-template pTemplate="content">
-            <p>{{ account.accountNumber }}</p>
+        <ng-template pTemplate="title">
+          {{ account.title }}
+        </ng-template>
+        
+        <ng-template pTemplate="content">
+          <p>{{ account.accountNumber }}</p>
+          
+          @if (accountSelected() && accountDetails.account()?.accountNumber === account.accountNumber) {
+            @let isSelectedAccount =
+            this.accountDetails.account()?.accountNumber === account.accountNumber;
+            @if (isSelectedAccount) {
+              <p [class]="'text-lg font-semibold ' + (this.accountDetails.account().balance >= 0 ? 'text-green-500' : 'text-red-500')">
+                {{ this.accountDetails.account().balance | customCurrency: this.accountDetails.account().currency }}
+              </p>
+            } 
             
-              @if (accountSelected() && accountDetails.account()?.accountNumber === account.accountNumber) {
-                @let isSelectedAccount =
-                  this.accountDetails.account()?.accountNumber === account.accountNumber;
-                @if (isSelectedAccount) {
-                  <p [class]="'text-lg font-semibold ' + (this.accountDetails.account().balance >= 0 ? 'text-green-500' : 'text-red-500')">
-                    {{ this.accountDetails.account().balance | customCurrency: this.accountDetails.account().currency }}
-                  </p>
-                } 
-              
-              } @else {
-                <p [class]="'text-lg font-semibold ' + (account.balance >= 0 ? 'text-green-500' : 'text-red-500')">
-                {{ account.balance | customCurrency: account.currency }}
-                </p>
-              }
-          </ng-template>
-        </p-card>
-      }
-    </div>
-
-    <div class="mt-10">
-      <app-account-details />
-    </div>
-  } @loading (minimum 3s) {
-    <div class="flex items-center justify-center h-48">
-      <p-progress-spinner></p-progress-spinner>
-    </div>
-  }
+          } @else {
+            <p [class]="'text-lg font-semibold ' + (account.balance >= 0 ? 'text-green-500' : 'text-red-500')">
+              {{ account.balance | customCurrency: account.currency }}
+            </p>
+          }
+        </ng-template>
+      </p-card>
+    }
+  </div>
+  
+  <div class="mt-10">
+    <app-account-details />
+  </div>
+} @loading (minimum 3s) {
+  <div class="flex items-center justify-center h-48">
+    <p-progress-spinner></p-progress-spinner>
+  </div>
+}
 </div>
